@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Performance Flow 사전 목표 합의서 및 주간 보고 DOCX 생성 스크립트 (정량 수치 배제 및 간소화 버전)."""
+"""Performance Flow 2주차 단독 주간 보고서 및 1~2주차 누적 보고서 DOCX 생성 스크립트."""
 
 from pathlib import Path
 from docx import Document
@@ -22,7 +22,7 @@ def set_cell_shading(cell, fill_hex: str) -> None:
     cell._tc.get_or_add_tcPr().append(shading)
 
 
-def set_cell_margins(cell, top=110, bottom=110, left=140, right=140) -> None:
+def set_cell_margins(cell, top=105, bottom=105, left=140, right=140) -> None:
     """셀 내부 여백(dxa)을 설정한다."""
     tcPr = cell._tc.get_or_add_tcPr()
     tcMar = OxmlElement("w:tcMar")
@@ -59,14 +59,14 @@ def style_run(run, size_pt: float = 9.5, bold: bool = False, color: RGBColor = R
     run.font.color.rgb = color
 
 
-def add_cell_lines(cell, lines: list[tuple[str, bool]], size_pt: float = 9.5, color: RGBColor = RGBColor(0x1F, 0x1F, 0x1F)) -> None:
+def add_cell_lines(cell, lines: list[tuple[str, bool]], size_pt: float = 9.0, color: RGBColor = RGBColor(0x1F, 0x1F, 0x1F)) -> None:
     """셀 내부에 여러 줄의 서식 있는 문단을 추가한다."""
     cell.text = ""
     for idx, (text, is_bold) in enumerate(lines):
         p = cell.paragraphs[0] if idx == 0 else cell.add_paragraph()
-        p.paragraph_format.space_before = Pt(2)
-        p.paragraph_format.space_after = Pt(3)
-        p.paragraph_format.line_spacing = 1.3
+        p.paragraph_format.space_before = Pt(1.5)
+        p.paragraph_format.space_after = Pt(2.5)
+        p.paragraph_format.line_spacing = 1.28
         r = p.add_run(text)
         style_run(r, size_pt=size_pt, bold=is_bold, color=color)
 
@@ -76,7 +76,7 @@ def add_banner_row(table, title: str, col_widths: list[Cm]) -> None:
     row = table.add_row()
     merged = row.cells[0].merge(row.cells[1])
     set_cell_shading(merged, HEADER_DARK_BG)
-    set_cell_margins(merged, top=130, bottom=130, left=160, right=160)
+    set_cell_margins(merged, top=125, bottom=125, left=160, right=160)
     merged.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
     add_cell_lines(merged, [(title, True)], size_pt=10.0, color=RGBColor(0xFF, 0xFF, 0xFF))
     row.cells[0].width = col_widths[0]
@@ -88,7 +88,7 @@ def add_subbanner_row(table, title: str, col_widths: list[Cm]) -> None:
     row = table.add_row()
     merged = row.cells[0].merge(row.cells[1])
     set_cell_shading(merged, SUBHEADER_GRAY_BG)
-    set_cell_margins(merged, top=95, bottom=95, left=160, right=160)
+    set_cell_margins(merged, top=90, bottom=90, left=160, right=160)
     merged.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
     add_cell_lines(merged, [(title, True)], size_pt=9.5)
 
@@ -101,24 +101,21 @@ def add_kv_row(table, key_lines: list[tuple[str, bool]], val_lines: list[tuple[s
     c1.width = col_widths[1]
     c0.vertical_alignment = WD_ALIGN_VERTICAL.TOP
     c1.vertical_alignment = WD_ALIGN_VERTICAL.TOP
-    set_cell_margins(c0, top=110, bottom=110, left=130, right=130)
-    set_cell_margins(c1, top=110, bottom=110, left=150, right=150)
+    set_cell_margins(c0, top=105, bottom=105, left=130, right=130)
+    set_cell_margins(c1, top=105, bottom=105, left=150, right=150)
     if key_bg:
         set_cell_shading(c0, key_bg)
-    add_cell_lines(c0, key_lines, size_pt=9.5)
-    add_cell_lines(c1, val_lines, size_pt=9.5)
+    add_cell_lines(c0, key_lines, size_pt=9.0)
+    add_cell_lines(c1, val_lines, size_pt=9.0)
 
 
-def build_document(output_path: Path) -> None:
-    """Performance Flow 공식 양식 기반 DOCX 문서를 생성한다."""
-    doc = Document()
-
-    # 페이지 여백 설정 (A4)
+def configure_doc_layout(doc: Document) -> None:
+    """A4 페이지 여백과 기본 폰트를 설정한다."""
     for section in doc.sections:
         section.page_width = Cm(21.0)
         section.page_height = Cm(29.7)
-        section.top_margin = Cm(2.0)
-        section.bottom_margin = Cm(2.0)
+        section.top_margin = Cm(1.8)
+        section.bottom_margin = Cm(1.8)
         section.left_margin = Cm(1.8)
         section.right_margin = Cm(1.8)
 
@@ -127,10 +124,12 @@ def build_document(output_path: Path) -> None:
     normal._element.rPr.rFonts.set(qn("w:eastAsia"), FONT_NAME)
     normal.font.size = Pt(9.5)
 
-    # 1. 사전 목표 합의서 제목
+
+def append_initial_agreement_section(doc: Document, col_widths: list[Cm]) -> None:
+    """사전 목표 합의서 섹션을 문서에 추가한다."""
     title_p = doc.add_paragraph()
     title_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    title_p.paragraph_format.space_after = Pt(8)
+    title_p.paragraph_format.space_after = Pt(6)
     tr = title_p.add_run("사전 목표 합의서 (Initial Agreement)")
     style_run(tr, size_pt=13.5, bold=True)
 
@@ -139,14 +138,11 @@ def build_document(output_path: Path) -> None:
     nr = note_p.add_run("※ 프로그램 착수 시 구성원, FLM, Unit Leader가 상호 확인하고 수립하는 단계입니다.")
     style_run(nr, size_pt=9.0, color=RGBColor(0x33, 0x33, 0x33))
 
-    col_widths = [Cm(4.0), Cm(13.4)]
-
     t1 = doc.add_table(rows=0, cols=2)
     t1.alignment = WD_TABLE_ALIGNMENT.CENTER
     t1.autofit = False
     set_table_borders(t1)
 
-    # 원본 PDF와 동일한 배너 및 헤더 구조
     add_banner_row(t1, "사전 목표 수립 (기간: 2026. 11. 24 ~ 2027. 02. 21)", col_widths)
     add_kv_row(t1, [("항목", True)], [("내용", True)], col_widths, key_bg=SUBHEADER_GRAY_BG)
     set_cell_shading(t1.rows[-1].cells[1], SUBHEADER_GRAY_BG)
@@ -170,11 +166,11 @@ def build_document(output_path: Path) -> None:
             ("※ 조직 전환에 따른 신규 직무 안착 단계임을 고려하여, 경직된 수치 대신 핵심 업무 영역별 수행 기준 및 산출물 확인 방식으로 운영함.", False),
             ("", False),
             ("1. 주요 전략 사업 RFI·RFP 제안 대응 및 Tech 아키텍처 수행", True),
-            ("  - 목표 내용: 진행 중이거나 신규 추진되는 주요 과제(현대자동차 GPU RFI/RFP, 원익로보틱스, KG ICT BOM 프로젝트, 대구 AIDC 등)에 대한 제안 총괄 지원, 기술 아키텍처 설계 및 산출물 정합성 검토 수행", False),
+            ("  - 목표 내용: 진행 중이거나 신규 추진되는 주요 과제(현대자동차 GPU RFI/RFP, 원익로보틱스, KG ICT BOM 프로젝트, 대구 AIDC 등)에 대한 제안 총괄 지원, 기술검증·사이징·아키텍처 설계 및 산출물 정합성 검토 수행", False),
             ("  - 달성 기준 및 확인 자료: 대내외 추진 일정에 맞춘 단계별 제안·기술 검토 문서 작성 여부 및 공유폴더(Google Drive/워크스페이스) 내 산출물 이력", False),
             ("", False),
             ("2. ISV BU 프리세일즈, 영업지원 및 BD 기술 협업", True),
-            ("  - 목표 내용: AI Full Stack 관련 오퍼링·아키텍처 정리 및 영업·BD 부서와 연계한 고객 기술 미팅, 프리세일즈 기술 검토, 파트너·벤더 기술 협의 지원", False),
+            ("  - 목표 내용: AI Full Stack / GPUaaS 관련 오퍼링·아키텍처 정리 및 영업·BD 부서와 연계한 고객 기술 미팅, 프리세일즈 기술검증·사이징, 파트너·벤더 기술 협의 지원", False),
             ("  - 달성 기준 및 확인 자료: 주간 단위로 수행한 프리세일즈·영업/BD 기술 지원 자료, 아키텍처 문서 또는 관련 미팅·협업 기록", False),
         ],
         col_widths,
@@ -207,18 +203,8 @@ def build_document(output_path: Path) -> None:
     )
 
     add_subbanner_row(t1, "피드백 면담", col_widths)
-    add_kv_row(
-        t1,
-        [("면담 날짜", True)],
-        [("실제 면담일: 2026. 11. __   /   합의일: 2026. 11. __", False)],
-        col_widths,
-    )
-    add_kv_row(
-        t1,
-        [("피드백 내용", True)],
-        [("", False), ("", False), ("", False)],
-        col_widths,
-    )
+    add_kv_row(t1, [("면담 날짜", True)], [("실제 면담일: 2026. 11. __   /   합의일: 2026. 11. __", False)], col_widths)
+    add_kv_row(t1, [("피드백 내용", True)], [("", False), ("", False)], col_widths)
     add_kv_row(
         t1,
         [("구성원", True), ("체크사항", True)],
@@ -232,12 +218,20 @@ def build_document(output_path: Path) -> None:
         col_widths,
     )
 
-    # 페이지 나누기: 주간 보고 양식 (매주 간편하게 재사용 가능하도록 구성)
-    doc.add_page_break()
 
+def append_weekly_report_section(
+    doc: Document,
+    col_widths: list[Cm],
+    banner_title: str,
+    task_lines: list[tuple[str, bool]],
+    deliverable_lines: list[tuple[str, bool]],
+    improvement_lines: list[tuple[str, bool]],
+    interview_date_placeholder: str,
+) -> None:
+    """주 단위 보고 및 평가 (Weekly Report) 표를 추가한다."""
     w_title = doc.add_paragraph()
     w_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    w_title.paragraph_format.space_after = Pt(8)
+    w_title.paragraph_format.space_after = Pt(6)
     wr = w_title.add_run("주 단위 보고 및 평가 (Weekly Report)")
     style_run(wr, size_pt=13.5, bold=True)
 
@@ -246,83 +240,176 @@ def build_document(output_path: Path) -> None:
     wnr = w_note.add_run("※ 주 단위 관리 대상자용 - 매주 면담 전 구성원이 셀프 작성하고, 리더가 피드백을 기록합니다.")
     style_run(wnr, size_pt=9.0, color=RGBColor(0x33, 0x33, 0x33))
 
-    t2 = doc.add_table(rows=0, cols=2)
-    t2.alignment = WD_TABLE_ALIGNMENT.CENTER
-    t2.autofit = False
-    set_table_borders(t2)
+    t = doc.add_table(rows=0, cols=2)
+    t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    t.autofit = False
+    set_table_borders(t)
 
-    add_banner_row(t2, "1주차 주간 보고 (기간: 2026. 11. 24 ~ 2026. 11. 27)", col_widths)
-    add_subbanner_row(t2, "[구성원 Self-작성] 실행 결과 및 자가 평가", col_widths)
+    add_banner_row(t, banner_title, col_widths)
+    add_subbanner_row(t, "[구성원 Self-작성] 실행 결과 및 자가 평가", col_widths)
 
+    add_kv_row(t, [("이번 주 과제", True), ("및 목표치", True)], task_lines, col_widths)
+    add_kv_row(t, [("달성 산출물", True), ("(증빙 필수)", True)], deliverable_lines, col_widths)
+    add_kv_row(t, [("질적 개선점", True)], improvement_lines, col_widths)
+
+    add_subbanner_row(t, "[Unit Leader (FLM) 작성] 객관적 평가 및 지원 내역", col_widths)
     add_kv_row(
-        t2,
-        [("이번 주 과제", True), ("및 목표치", True)],
-        [
-            ("• Performance Flow 사전 목표 수립 및 Unit Leader 면담·합의 진행", False),
-            ("• 현대자동차 GPU RFI 대응 관련 제안 표준 템플릿 정리 및 제출 자료 기술 정합성 검토·지원", False),
-            ("• 진행 중인 주요 제안·프리세일즈 과제(원익로보틱스, KG ICT BOM, 대구 AIDC, AI Full Stack 등) 현황 점검", False),
-        ],
-        col_widths,
-    )
-
-    add_kv_row(
-        t2,
-        [("달성 산출물", True), ("(증빙 필수)", True)],
-        [
-            ("- 사전 목표 합의서 작성 및 제출본", False),
-            ("- 현대자동차 GPU RFI 관련 검토 문서 및 업무 공유폴더 링크: [Google Drive Docs URL]", False),
-        ],
-        col_widths,
-    )
-
-    add_kv_row(
-        t2,
-        [("질적 개선점", True)],
-        [
-            ("- 유관 파트 간 산출물 포맷과 정합성을 사전 점검하여 제안 문서의 일관성을 확보함.", False),
-            ("- 차주 후속 RFI/제안 일정 관련 유관 부서 협업 및 우선순위 지속 조율 예정.", False),
-        ],
-        col_widths,
-    )
-
-    add_subbanner_row(t2, "[Unit Leader (FLM) 작성] 객관적 평가 및 지원 내역", col_widths)
-
-    add_kv_row(
-        t2,
+        t,
         [("주 단위 종합", True), ("결과", True)],
         [
-            ("● 기대수준을 크게 상회함 - 기존의 기대를 뛰어넘어 조직 전체에 매우 혁신적이고 파급력이 큰 영향(Impact)을 미침", False),
-            ("● 기대수준을 상회함 - 할당된 목표를 뛰어넘는 우수한 성과를 내고 높은 영향력을 발휘함", False),
-            ("● 기대수준을 충족함 - 자신에게 부여된 역할과 목표에 맞는 기대 수준을 충실히 달성함", False),
-            ("● 기대수준을 일부 미달함 - 기대에 미치지 못하는 부분이 일부 있어 추가적인 성장과 개선이 필요함", False),
-            ("● 기대수준을 크게 미달함 - 전반적으로 기대 수준에 크게 미치지 못하여 긴급한 성능 개선 조치가 필요함", False),
+            ("☐ 기대수준을 크게 상회함 - 기존의 기대를 뛰어넘어 조직 전체에 매우 혁신적이고 파급력이 큰 영향(Impact)을 미침", False),
+            ("☐ 기대수준을 상회함 - 할당된 목표를 뛰어넘는 우수한 성과를 내고 높은 영향력을 발휘함", False),
+            ("☐ 기대수준을 충족함 - 자신에게 부여된 역할과 목표에 맞는 기대 수준을 충실히 달성함", False),
+            ("☐ 기대수준을 일부 미달함 - 기대에 미치지 못하는 부분이 일부 있어 추가적인 성장과 개선이 필요함", False),
+            ("☐ 기대수준을 크게 미달함 - 전반적으로 기대 수준에 크게 미치지 못하여 긴급한 성능 개선 조치가 필요함", False),
         ],
         col_widths,
     )
+    add_kv_row(t, [("달성 여부 및", True), ("피드백", True)], [("", False), ("", False)], col_widths)
+    add_kv_row(t, [("지도 및 조치", True), ("내역", True)], [("", False), ("", False)], col_widths)
 
-    add_kv_row(t2, [("달성 여부 및", True), ("피드백", True)], [("", False), ("", False)], col_widths)
-    add_kv_row(t2, [("지도 및 조치", True), ("내역", True)], [("", False), ("", False)], col_widths)
-
-    add_subbanner_row(t2, "피드백 면담", col_widths)
-    add_kv_row(t2, [("면담 날짜", True)], [("2026. 11. __", False)], col_widths)
-    add_kv_row(t2, [("피드백 내용", True)], [("", False), ("", False)], col_widths)
+    add_subbanner_row(t, "피드백 면담", col_widths)
+    add_kv_row(t, [("면담 날짜", True)], [(interview_date_placeholder, False)], col_widths)
+    add_kv_row(t, [("피드백 내용", True)], [("", False), ("", False)], col_widths)
     add_kv_row(
-        t2,
+        t,
         [("구성원", True), ("체크사항", True)],
         [("● 이번 주 실행 결과에 대한 피드백을 숙지하였으며, 이를 바탕으로 향후 목표 달성에 성실히 임할 것을 확인합니다.", False)],
         col_widths,
     )
     add_kv_row(
-        t2,
+        t,
         [("작성자", True), ("체크사항", True), ("(Unit Leader)", True)],
         [("● 구성원의 목표 달성을 돕기 위해 필요한 코칭과 지원 계획에 성실히 임할 것을 확인합니다.", False)],
         col_widths,
+    )
+
+
+def get_week1_content():
+    """1주차(11/23~11/27) 실제 수행 내역 데이터를 반환한다."""
+    tasks = [
+        ("1. 주요 전략 사업 RFI·제안 대응 및 기술검증·사이징", True),
+        ("• 현대자동차 GPU RFI 1차 답변서 작성·리뷰 및 제출 (11/24 ~ 11/27)", True),
+        ("  - Dell RFI 답변서 작성팀(권 상무, 김주관 상무 등) 초안 리뷰 및 설치·이전 등 DC팀 미팅을 통한 2차 전달본 방향 논의 (11/24~11/25)", False),
+        ("  - Dell 수정사양 반영 및 MZC 중심 제안 방향 강조 리뷰(11/26) 후 RFI 1차 답변서 제출 완료 (11/27)", False),
+        ("• 대구 수성 AIDC 유관기관 미팅 및 사업 아이디어 공유 (11/23)", True),
+        ("  - 대구TP 송규호 원장, 대구시 기계로봇과장·팀장 미팅 진행, MZC 대구수성AIDC 연관 사업 아이디어 공유 및 대구IT정책관 미팅·MoU 추진 권고 확보", False),
+        ("", False),
+        ("2. ISV BU 프리세일즈, 영업지원 및 BD 기술 협업", True),
+        ("• Nebius(네비우스) 한국지사장 미팅 및 파트너십 협의 (11/26)", True),
+        ("  - GPU Reselling 조속 추진 합의 및 Infrastructure Partner로서 MZC와의 공동사업 진행 논의", False),
+        ("• Performance Flow 사전 목표 수립 및 합의 진행", False),
+    ]
+    deliverables = [
+        ("• 현대자동차 GPU RFI 1차 답변서 최종 제출본 및 Dell/DC팀 기술검증·사이징 협의 자료", False),
+        ("• 대구 수성 AIDC 사업 아이디어 공유 자료 및 Nebius 파트너십 협의 내역", False),
+        ("• Performance Flow 사전 목표 합의서 작성본 / 산출물 링크: [Google Drive Docs URL]", False),
+    ]
+    improvements = [
+        ("• 벤더(Dell) 수정 사양을 반영하되 단순 하드웨어 전달이 아닌 MZC 중심의 통합 제안 방향이 부각되도록 1차 답변서 정합성을 조율함.", False),
+        ("• 차주 현대자동차 RFI 2차 답변서 전 영역 취합·제출 및 대구 AIDC 회의 피드백 반영 후속 자료 전달 예정.", False),
+    ]
+    return tasks, deliverables, improvements
+
+
+def get_week2_content():
+    """2주차(11/30~12/04) 수행 내역 데이터를 반환한다."""
+    tasks = [
+        ("1. 주요 전략 사업 RFI·RFP 제안 대응 및 Tech 아키텍처 수행", True),
+        ("• 현대자동차 GPU RFI 2차 답변서 총괄 취합·리뷰 및 최종 제출 (12/01 ~ 12/04)", True),
+        ("  - RFI 2차 답변서 초안 작성·작성팀 배포 및 Dell 작성 자료 취합 (12/01)", False),
+        ("  - 스토리지·네트워크·보안·운영·교육 등 전 영역 내용을 통합한 2.0 버전 배포 및 검토 요청 (12/02)", False),
+        ("  - 제출 전 2차 답변서 최종 정합성 리뷰 진행(12/03) 및 RFI 2차 최종 답변서 제출 완료 (12/04)", False),
+        ("• 원익로보틱스 AX 센터 제안 사전 준비 및 파트너 협의 (12/03)", True),
+        ("  - 원익로보틱스 제안 준비의 일환으로 PwC와 협력하여 마스터플랜(MP) 수립을 위한 사전 협의 진행", False),
+        ("• 대구 수성 AIDC 기관 회의 피드백 반영 자료 작성·전달 (11/30)", True),
+        ("  - 전주 대구TP 송규호 원장 및 대구시 기계로봇과장·팀장 회의 피드백을 반영하여 후속 자료 작성 및 전달 완료", False),
+        ("", False),
+        ("2. ISV BU 프리세일즈, 영업지원 및 BD 기술 협업", True),
+        ("• Nebius 연계 GPUaaS 사업 협력 구체화 논의 (12/04)", True),
+        ("  - 전주 한국지사장 미팅 후속으로 Nebius와의 GPUaaS 공동사업 및 리셀링 협력 방안 논의", False),
+        ("• AI Full Stack 솔루션 기술검증 — Vantiq 실시간 오케스트레이션 세션 (11/30)", True),
+        ("  - Vantiq 실시간 오케스트레이션 툴 Hands-On 세션 참여, AI 접목 기반 실시간 프로세스 자동화 역량 검증 및 적용성 검토", False),
+    ]
+    deliverables = [
+        ("• 현대자동차 GPU RFI 2차 답변서 초안, 전 영역 통합본(v2.0) 및 최종 제출본 (스토리지·네트워크·보안·운영·교육 취합)", False),
+        ("• 대구 수성 AIDC 유관기관(대구TP·대구시 기계로봇과) 회의 피드백 반영 후속 작성·전달 자료", False),
+        ("• 원익로보틱스 MP 사전협의(PwC 협업), Nebius GPUaaS 사업협력 논의 및 Vantiq Hands-On 기술검증 내역", False),
+        ("• 산출물 링크: [Google Drive Docs URL]", False),
+    ]
+    improvements = [
+        ("• [질적 개선 및 협업 성과]", True),
+        ("  - 현대자동차 GPU RFI 2차 답변서 준비 시 외부 벤더(Dell) 자료와 사내 다수 파트(스토리지·네트워크·보안·운영·교육) 산출물을 단계별(초안 배포 → v2.0 통합본 배포 → 사전 리뷰)로 체계화하여 제안 일관성과 일정 안정성을 확보함.", False),
+        ("  - 집중 마감 과제와 병행하여 대구 AIDC 피드백 후속 대응, 원익로보틱스(PwC 협의), Nebius 협력 등 중기 과제 연속성을 유지함.", False),
+        ("• [다음 주 실행 계획]", True),
+        ("  - 현대자동차 GPU RFI 제출 이후 고객사 후속 문의 대응 및 차기 단계(RFP 등) 전환 대비 아키텍처·파트너십 정리", False),
+        ("  - 원익로보틱스 제안 준비(PwC 협업 기반 MP 구성안 구체화) 및 대구 AIDC 후속 협의(MoU 논의 연계) 기술 지원 지속", False),
+        ("  - Nebius GPUaaS 리셀링/인프라 파트너십 후속 기술검증 및 AI Full Stack 프리세일즈·BD 기술 지원 수행", False),
+        ("• [필요한 지원 사항]", True),
+        ("  - 병렬 추진 중인 주요 전략 과제(현대차 후속, 원익로보틱스, 대구 AIDC, GPUaaS 파트너십 등)의 단계별 집중 우선순위 조율 및 유관 조직 협업 지원 요청", False),
+    ]
+    return tasks, deliverables, improvements
+
+
+def build_week2_standalone_docx(output_path: Path) -> None:
+    """2주차 주간 보고서 단독 DOCX 파일을 생성한다."""
+    doc = Document()
+    configure_doc_layout(doc)
+    col_widths = [Cm(4.0), Cm(13.4)]
+    w2_tasks, w2_deliv, w2_imp = get_week2_content()
+    append_weekly_report_section(
+        doc,
+        col_widths,
+        "2주차 주간 보고 (기간: 2026. 11. 30 ~ 2026. 12. 04)",
+        w2_tasks,
+        w2_deliv,
+        w2_imp,
+        "2026. 12. __",
+    )
+    doc.save(str(output_path))
+
+
+def build_cumulative_docx(output_path: Path) -> None:
+    """사전 목표 합의서 + 1주차 + 2주차 누적 보고서 DOCX 파일을 생성한다."""
+    doc = Document()
+    configure_doc_layout(doc)
+    col_widths = [Cm(4.0), Cm(13.4)]
+
+    append_initial_agreement_section(doc, col_widths)
+
+    doc.add_page_break()
+    w1_tasks, w1_deliv, w1_imp = get_week1_content()
+    append_weekly_report_section(
+        doc,
+        col_widths,
+        "1주차 주간 보고 (기간: 2026. 11. 23 ~ 2026. 11. 27)",
+        w1_tasks,
+        w1_deliv,
+        w1_imp,
+        "2026. 11. __",
+    )
+
+    doc.add_page_break()
+    w2_tasks, w2_deliv, w2_imp = get_week2_content()
+    append_weekly_report_section(
+        doc,
+        col_widths,
+        "2주차 주간 보고 (기간: 2026. 11. 30 ~ 2026. 12. 04)",
+        w2_tasks,
+        w2_deliv,
+        w2_imp,
+        "2026. 12. __",
     )
 
     doc.save(str(output_path))
 
 
 if __name__ == "__main__":
-    out = Path(r"c:\dev\antigravity-workspace\pflow\Performance_Flow_김성호_사전목표합의서_및_1주차보고.docx")
-    build_document(out)
-    print(f"재생성 완료: {out}")
+    base_dir = Path(r"c:\dev\antigravity-workspace\pflow")
+    w2_path = base_dir / "Performance_Flow_김성호_2주차_주간보고.docx"
+    cum_path = base_dir / "Performance_Flow_김성호_누적보고서_합의서_1_2주차.docx"
+
+    build_week2_standalone_docx(w2_path)
+    build_cumulative_docx(cum_path)
+    print(f"2주차 단독본 생성 완료: {w2_path}")
+    print(f"누적 통합본 생성 완료: {cum_path}")
