@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Performance Flow 2주차 단독 주간 보고서 및 1~2주차 누적 보고서 DOCX 생성 스크립트."""
+"""Performance Flow 2주차 단독 주간 보고서 및 1~2주차 누적 보고서 DOCX 생성 스크립트 (12/04 일일보고 최신 반영)."""
 
 from pathlib import Path
 from docx import Document
@@ -22,7 +22,7 @@ def set_cell_shading(cell, fill_hex: str) -> None:
     cell._tc.get_or_add_tcPr().append(shading)
 
 
-def set_cell_margins(cell, top=105, bottom=105, left=140, right=140) -> None:
+def set_cell_margins(cell, top=100, bottom=100, left=140, right=140) -> None:
     """셀 내부 여백(dxa)을 설정한다."""
     tcPr = cell._tc.get_or_add_tcPr()
     tcMar = OxmlElement("w:tcMar")
@@ -66,7 +66,7 @@ def add_cell_lines(cell, lines: list[tuple[str, bool]], size_pt: float = 9.0, co
         p = cell.paragraphs[0] if idx == 0 else cell.add_paragraph()
         p.paragraph_format.space_before = Pt(1.5)
         p.paragraph_format.space_after = Pt(2.5)
-        p.paragraph_format.line_spacing = 1.28
+        p.paragraph_format.line_spacing = 1.26
         r = p.add_run(text)
         style_run(r, size_pt=size_pt, bold=is_bold, color=color)
 
@@ -76,7 +76,7 @@ def add_banner_row(table, title: str, col_widths: list[Cm]) -> None:
     row = table.add_row()
     merged = row.cells[0].merge(row.cells[1])
     set_cell_shading(merged, HEADER_DARK_BG)
-    set_cell_margins(merged, top=125, bottom=125, left=160, right=160)
+    set_cell_margins(merged, top=120, bottom=120, left=160, right=160)
     merged.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
     add_cell_lines(merged, [(title, True)], size_pt=10.0, color=RGBColor(0xFF, 0xFF, 0xFF))
     row.cells[0].width = col_widths[0]
@@ -101,8 +101,8 @@ def add_kv_row(table, key_lines: list[tuple[str, bool]], val_lines: list[tuple[s
     c1.width = col_widths[1]
     c0.vertical_alignment = WD_ALIGN_VERTICAL.TOP
     c1.vertical_alignment = WD_ALIGN_VERTICAL.TOP
-    set_cell_margins(c0, top=105, bottom=105, left=130, right=130)
-    set_cell_margins(c1, top=105, bottom=105, left=150, right=150)
+    set_cell_margins(c0, top=100, bottom=100, left=130, right=130)
+    set_cell_margins(c1, top=100, bottom=100, left=150, right=150)
     if key_bg:
         set_cell_shading(c0, key_bg)
     add_cell_lines(c0, key_lines, size_pt=9.0)
@@ -313,40 +313,42 @@ def get_week1_content():
 
 
 def get_week2_content():
-    """2주차(11/30~12/04) 수행 내역 데이터를 반환한다."""
+    """2주차(11/30~12/04) 최신 수행 내역 데이터를 반환한다."""
     tasks = [
-        ("1. 주요 전략 사업 RFI·RFP 제안 대응 및 Tech 아키텍처 수행", True),
+        ("1. 주요 전략 사업 RFI·RFP 제안 대응 및 기술검증·사이징", True),
         ("• 현대자동차 GPU RFI 2차 답변서 총괄 취합·리뷰 및 최종 제출 (12/01 ~ 12/04)", True),
         ("  - RFI 2차 답변서 초안 작성·작성팀 배포 및 Dell 작성 자료 취합 (12/01)", False),
-        ("  - 스토리지·네트워크·보안·운영·교육 등 전 영역 내용을 통합한 2.0 버전 배포 및 검토 요청 (12/02)", False),
-        ("  - 제출 전 2차 답변서 최종 정합성 리뷰 진행(12/03) 및 RFI 2차 최종 답변서 제출 완료 (12/04)", False),
-        ("• 원익로보틱스 AX 센터 제안 사전 준비 및 파트너 협의 (12/03)", True),
-        ("  - 원익로보틱스 제안 준비의 일환으로 PwC와 협력하여 마스터플랜(MP) 수립을 위한 사전 협의 진행", False),
+        ("  - 스토리지·네트워크·보안·운영·교육 등 전 영역을 취합한 2.0 버전 배포 및 검토 요청 (12/02)", False),
+        ("  - 제출 전 2차 답변서 최종 검토 진행(12/03) 및 RFI 2차 최종 답변서 제출 완료 (12/04)", False),
+        ("• 원익로보틱스 제안 사전 준비 및 컨설팅 파트너 협의 (12/03)", True),
+        ("  - 원익로보틱스 RFI 제출(11/20) 후속 본 제안 대비, PwC와 협력하여 마스터플랜(MP) 수립을 위한 사전 협의 진행", False),
         ("• 대구 수성 AIDC 기관 회의 피드백 반영 자료 작성·전달 (11/30)", True),
         ("  - 전주 대구TP 송규호 원장 및 대구시 기계로봇과장·팀장 회의 피드백을 반영하여 후속 자료 작성 및 전달 완료", False),
         ("", False),
-        ("2. ISV BU 프리세일즈, 영업지원 및 BD 기술 협업", True),
-        ("• Nebius 연계 GPUaaS 사업 협력 구체화 논의 (12/04)", True),
+        ("2. ISV BU 프리세일즈, 영업지원 및 글로벌 파트너(BD) 기술 협업", True),
+        ("• Rackspace 연계 현대자동차 GPU 사업 및 Ops 협력 논의 (12/04)", True),
+        ("  - 현대자동차 GPU 사업 대응과 연계하여 Rackspace와의 대규모 인프라·AIDC 운영(Ops) 협력 방안 논의", False),
+        ("• Nebius 연계 GPUaaS / AIDC 사업 협력 논의 (12/04)", True),
         ("  - 전주 한국지사장 미팅 후속으로 Nebius와의 GPUaaS 공동사업 및 리셀링 협력 방안 논의", False),
         ("• AI Full Stack 솔루션 기술검증 — Vantiq 실시간 오케스트레이션 세션 (11/30)", True),
         ("  - Vantiq 실시간 오케스트레이션 툴 Hands-On 세션 참여, AI 접목 기반 실시간 프로세스 자동화 역량 검증 및 적용성 검토", False),
     ]
     deliverables = [
-        ("• 현대자동차 GPU RFI 2차 답변서 초안, 전 영역 통합본(v2.0) 및 최종 제출본 (스토리지·네트워크·보안·운영·교육 취합)", False),
-        ("• 대구 수성 AIDC 유관기관(대구TP·대구시 기계로봇과) 회의 피드백 반영 후속 작성·전달 자료", False),
-        ("• 원익로보틱스 MP 사전협의(PwC 협업), Nebius GPUaaS 사업협력 논의 및 Vantiq Hands-On 기술검증 내역", False),
+        ("• 현대자동차 GPU RFI 2차 답변서 초안, 전 영역 통합본(v2.0) 및 최종 제출본 (스토리지·네트워크·보안·운영·교육 전체 취합)", False),
+        ("• 대구 수성 AIDC 유관기관(대구TP·대구시 기계로봇과) 회의 피드백 반영 작성·전달 자료", False),
+        ("• 원익로보틱스 MP 사전협의(PwC 협업), 글로벌 파트너 협의(Rackspace 현대차 GPU·Ops 협력, Nebius GPUaaS 협력) 및 Vantiq Hands-On 기술검증 내역", False),
         ("• 산출물 링크: [Google Drive Docs URL]", False),
     ]
     improvements = [
         ("• [질적 개선 및 협업 성과]", True),
-        ("  - 현대자동차 GPU RFI 2차 답변서 준비 시 외부 벤더(Dell) 자료와 사내 다수 파트(스토리지·네트워크·보안·운영·교육) 산출물을 단계별(초안 배포 → v2.0 통합본 배포 → 사전 리뷰)로 체계화하여 제안 일관성과 일정 안정성을 확보함.", False),
-        ("  - 집중 마감 과제와 병행하여 대구 AIDC 피드백 후속 대응, 원익로보틱스(PwC 협의), Nebius 협력 등 중기 과제 연속성을 유지함.", False),
+        ("  - 현대자동차 GPU RFI 2차 답변서 준비 시 외부 벤더(Dell) 자료와 사내 다수 파트(스토리지·네트워크·보안·운영·교육) 산출물을 단계별(초안 배포 → v2.0 통합 배포 → 제출 전 검토)로 체계화하여 제안 일관성을 확보하고, Rackspace와의 Ops 협력 논의까지 연계하여 본사업 대응 기반을 마련함.", False),
+        ("  - 집중 마감 과제와 병행하여 대구 AIDC 피드백 후속 자료 전달, 원익로보틱스(PwC 협의), Nebius GPUaaS 협력 등 중기 과제 연속성을 유지함.", False),
         ("• [다음 주 실행 계획]", True),
-        ("  - 현대자동차 GPU RFI 제출 이후 고객사 후속 문의 대응 및 차기 단계(RFP 등) 전환 대비 아키텍처·파트너십 정리", False),
-        ("  - 원익로보틱스 제안 준비(PwC 협업 기반 MP 구성안 구체화) 및 대구 AIDC 후속 협의(MoU 논의 연계) 기술 지원 지속", False),
-        ("  - Nebius GPUaaS 리셀링/인프라 파트너십 후속 기술검증 및 AI Full Stack 프리세일즈·BD 기술 지원 수행", False),
+        ("  - 현대자동차 GPU RFI 제출 이후 고객사 후속 대응 및 Rackspace 등 파트너 연계 운영(Ops)·아키텍처 협력 구체화", False),
+        ("  - 원익로보틱스 제안 준비(PwC 협업 기반 MP 구성 구체화) 및 대구 수성 AIDC 후속 협의(대구IT정책관 미팅·MoU 논의 연계) 기술 지원 지속", False),
+        ("  - Nebius GPUaaS 사업협력 후속 기술검증 및 AI Full Stack 연계 프리세일즈·BD 기술 지원 수행", False),
         ("• [필요한 지원 사항]", True),
-        ("  - 병렬 추진 중인 주요 전략 과제(현대차 후속, 원익로보틱스, 대구 AIDC, GPUaaS 파트너십 등)의 단계별 집중 우선순위 조율 및 유관 조직 협업 지원 요청", False),
+        ("  - 병렬 추진 중인 주요 전략 과제(현대차 후속 및 Rackspace 협력, 원익로보틱스, 대구 AIDC, Nebius GPUaaS 등)의 단계별 집중 우선순위 조율 및 유관 조직 협업 지원 요청", False),
     ]
     return tasks, deliverables, improvements
 
@@ -411,5 +413,5 @@ if __name__ == "__main__":
 
     build_week2_standalone_docx(w2_path)
     build_cumulative_docx(cum_path)
-    print(f"2주차 단독본 생성 완료: {w2_path}")
-    print(f"누적 통합본 생성 완료: {cum_path}")
+    print(f"2주차 단독본 업데이트 완료: {w2_path}")
+    print(f"누적 통합본 업데이트 완료: {cum_path}")
