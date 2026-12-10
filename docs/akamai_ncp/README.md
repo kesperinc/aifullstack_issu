@@ -51,8 +51,8 @@ akamai_ncp/
 ├── .agents/                    # 에이전트 가이드라인 및 워크플로우 정의
 │   ├── AGENTS.md               # AI 에이전트 전역 준수 규칙 (비즈니스 타당성 감사 기준)
 │   └── skills/                 # 기획 검토를 위한 전문 스킬 모음
-├── daegu_suseong_aidc/         # 대구 수성알파시티 AIDC & 피지컬 AI 로봇 트레이닝 센터 전담 폴더 (선행조사·제안서)
-├── wonik_ax_center/            # 원익로보틱스 AX 트레이닝 센터 전담 폴더 (RFI 서면질의·공식회신·본제안서·아카이브)
+├── daegu_suseong_aidc/         # [이관 완료] -> c:\dev\antigravity-workspace\aidc (kesperinc/aidc)
+├── wonik_ax_center/            # [이관 완료] -> c:\dev\antigravity-workspace\wonik-robot (kesperinc/wonik-robot)
 ├── proposal/                   # ISV BU Hybrid Cloud 팀 마스터 전략서(v3.5) 및 MZC-아카마이 공동 사업 제안서
 ├── research/                   # 아카마이-엔비디아 협력 분석 및 NVIDIA NCP 시장 분석 보고서
 ├── feasibility/                # 기술, 경제성(BEP 시뮬레이션 결과 포함), 보안 분석 보고서
@@ -68,13 +68,8 @@ akamai_ncp/
 ### 📄 대구 수성알파시티 AIDC · AIDC 운영권(LoC) · JB동탄 통합 프로젝트 이관 안내:
 > **[안내] 2026-11-26 `AIDC` 전용 프로젝트 및 원격 저장소 이관 완료**: 대구 수성알파시티 AIDC, AIDC 운영권(LoC 기반 운영사업 · 법정 면허), JB동탄 AIDC Partner 금융단 대응 자료, 작업계획서(`plans/`), 상세명세서(`specs/`) 및 관련 대화 이력은 전용 통합 프로젝트 폴더 **[c:\dev\antigravity-workspace\aidc](file:///c:/dev/antigravity-workspace/aidc/README.md)** 및 원격 GitHub 저장소(`https://github.com/kesperinc/aidc.git`)로 일괄 이관되었습니다.
 
-### 📄 원익로보틱스 AX 트레이닝 센터 산출물 (`wonik_ax_center/`):
-* **[2026-11-18 원익로보틱스 AX Center RFI 공식 회신서 (내부 논의 · 타 부서 자료보완 정본)](file:///c:/dev/antigravity-workspace/aifullstack/docs/akamai_ncp/wonik_ax_center/20261118_wonik_robotics_ax_center_rfi_response.html)** ([Markdown 원본](file:///c:/dev/antigravity-workspace/aifullstack/docs/akamai_ncp/wonik_ax_center/20261118_wonik_robotics_ax_center_rfi_response.md) / [Word 정본](file:///c:/dev/antigravity-workspace/aifullstack/docs/akamai_ncp/wonik_ax_center/20261118_wonik_robotics_ax_center_rfi_response.docx))
-* **[원익로보틱스 AX Center RFI 공식 회신서 (최신 동기화본)](file:///c:/dev/antigravity-workspace/aifullstack/docs/akamai_ncp/wonik_ax_center/wonik_robotics_ax_center_rfi_response.html)** ([Markdown 원본](file:///c:/dev/antigravity-workspace/aifullstack/docs/akamai_ncp/wonik_ax_center/wonik_robotics_ax_center_rfi_response.md) / [Word 다운로드](file:///c:/dev/antigravity-workspace/aifullstack/docs/akamai_ncp/wonik_ax_center/wonik_robotics_ax_center_rfi_response.docx))
-* **[2026-11-11 설명회 팩트 반영 개정 사업제안서 (v2.0)](file:///c:/dev/antigravity-workspace/aifullstack/docs/akamai_ncp/wonik_ax_center/2026-11-11_wonik_robotics_ax_center_proposal_v2.html)** ([Markdown 원본](file:///c:/dev/antigravity-workspace/aifullstack/docs/akamai_ncp/wonik_ax_center/2026-11-11_wonik_robotics_ax_center_proposal_v2.md) / [Word 다운로드](file:///c:/dev/antigravity-workspace/aifullstack/docs/akamai_ncp/wonik_ax_center/2026-11-11_wonik_robotics_ax_center_proposal_v2.docx))
-* **[원익로보틱스 AX Center (피지컬 AI 로봇 트레이닝 센터) 구축 사업제안서](file:///c:/dev/antigravity-workspace/aifullstack/docs/akamai_ncp/wonik_ax_center/wonik_robotics_ax_center_proposal.html)** ([Markdown 원본](file:///c:/dev/antigravity-workspace/aifullstack/docs/akamai_ncp/wonik_ax_center/wonik_robotics_ax_center_proposal.md) / [Word 다운로드](file:///c:/dev/antigravity-workspace/aifullstack/docs/akamai_ncp/wonik_ax_center/wonik_robotics_ax_center_proposal.docx))
-* **[원익로보틱스 AX Center RFI 공식 서면 질의서](file:///c:/dev/antigravity-workspace/aifullstack/docs/akamai_ncp/wonik_ax_center/wonik_robotics_ax_center_rfi_written_inquiry.html)** ([Markdown 원본](file:///c:/dev/antigravity-workspace/aifullstack/docs/akamai_ncp/wonik_ax_center/wonik_robotics_ax_center_rfi_written_inquiry.md) / [Word 다운로드](file:///c:/dev/antigravity-workspace/aifullstack/docs/akamai_ncp/wonik_ax_center/wonik_robotics_ax_center_rfi_written_inquiry.docx))
-* **[원익로보틱스 이전 비교/권고 분석 보고서 (Archive)](file:///c:/dev/antigravity-workspace/aifullstack/docs/akamai_ncp/wonik_ax_center/archive/)**
+### 📄 원익로보틱스 AX 트레이닝 센터 프로젝트 이관 안내:
+> **[안내] 2026-12-09 `wonik-robot` 전용 프로젝트 및 원격 저장소 이관 완료**: 원익로보틱스 AX Center RFI 회신서·서면 질의서·제안서·요약 PPT·명세서·아카이브 및 관련 대화 이력은 전용 독립 프로젝트 폴더 **[c:\dev\antigravity-workspace\wonik-robot](file:///c:/dev/antigravity-workspace/wonik-robot/README.md)** 및 원격 GitHub 저장소(`https://github.com/kesperinc/wonik-robot.git`)로 일괄 이관되었습니다.
 
 ### 📄 AKAMAI - NVIDIA - MZC 공동 사업 산출물 바로가기:
 * **[아카마이-엔비디아 파트너십 분석](file:///c:/dev/antigravity-workspace/aifullstack/docs/akamai_ncp/research/akamai_nvidia_partnership.html)**
