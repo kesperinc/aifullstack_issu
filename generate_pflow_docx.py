@@ -8,12 +8,14 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
 
 
 FONT_NAME = "맑은 고딕"
 HEADER_DARK_BG = "595959"
 SUBHEADER_GRAY_BG = "E6E6E6"
 BORDER_COLOR = "404040"
+SHARED_DRIVE_URL = "https://drive.google.com/drive/folders/1l8uqcGHx3Qo1g04sJ8T3bA6bqXLfRicF"
 
 
 def set_cell_shading(cell, fill_hex: str) -> None:
@@ -59,16 +61,64 @@ def style_run(run, size_pt: float = 9.5, bold: bool = False, color: RGBColor = R
     run.font.color.rgb = color
 
 
+def add_hyperlink(paragraph, url: str, text: str, size_pt: float = 9.0) -> None:
+    """문단에 클릭 가능한 외부 하이퍼링크를 추가한다."""
+    r_id = paragraph.part.relate_to(url, RT.HYPERLINK, is_external=True)
+    hyperlink = OxmlElement("w:hyperlink")
+    hyperlink.set(qn("r:id"), r_id)
+
+    new_run = OxmlElement("w:r")
+    rPr = OxmlElement("w:rPr")
+
+    rFonts = OxmlElement("w:rFonts")
+    rFonts.set(qn("w:ascii"), FONT_NAME)
+    rFonts.set(qn("w:hAnsi"), FONT_NAME)
+    rFonts.set(qn("w:eastAsia"), FONT_NAME)
+    rPr.append(rFonts)
+
+    c = OxmlElement("w:color")
+    c.set(qn("w:val"), "1155CC")
+    rPr.append(c)
+
+    u = OxmlElement("w:u")
+    u.set(qn("w:val"), "single")
+    rPr.append(u)
+
+    sz = OxmlElement("w:sz")
+    sz.set(qn("w:val"), str(int(size_pt * 2)))
+    rPr.append(sz)
+    szCs = OxmlElement("w:szCs")
+    szCs.set(qn("w:val"), str(int(size_pt * 2)))
+    rPr.append(szCs)
+
+    new_run.append(rPr)
+    t = OxmlElement("w:t")
+    t.text = text
+    new_run.append(t)
+    hyperlink.append(new_run)
+    paragraph._p.append(hyperlink)
+
+
 def add_cell_lines(cell, lines: list[tuple[str, bool]], size_pt: float = 9.0, color: RGBColor = RGBColor(0x1F, 0x1F, 0x1F)) -> None:
-    """셀 내부에 여러 줄의 서식 있는 문단을 추가한다."""
+    """셀 내부에 여러 줄의 서식 있는 문단을 추가한다 (URL 포함 시 클릭 가능한 링크로 변환)."""
     cell.text = ""
     for idx, (text, is_bold) in enumerate(lines):
         p = cell.paragraphs[0] if idx == 0 else cell.add_paragraph()
         p.paragraph_format.space_before = Pt(1.5)
         p.paragraph_format.space_after = Pt(2.5)
         p.paragraph_format.line_spacing = 1.26
-        r = p.add_run(text)
-        style_run(r, size_pt=size_pt, bold=is_bold, color=color)
+        if SHARED_DRIVE_URL in text:
+            prefix, suffix = text.split(SHARED_DRIVE_URL, 1)
+            if prefix:
+                r_pre = p.add_run(prefix)
+                style_run(r_pre, size_pt=size_pt, bold=is_bold, color=color)
+            add_hyperlink(p, SHARED_DRIVE_URL, SHARED_DRIVE_URL, size_pt=size_pt)
+            if suffix:
+                r_suf = p.add_run(suffix)
+                style_run(r_suf, size_pt=size_pt, bold=is_bold, color=color)
+        else:
+            r = p.add_run(text)
+            style_run(r, size_pt=size_pt, bold=is_bold, color=color)
 
 
 def add_banner_row(table, title: str, col_widths: list[Cm]) -> None:
@@ -303,7 +353,7 @@ def get_week1_content():
     deliverables = [
         ("• 현대자동차 GPU RFI 1차 답변서 최종 제출본 및 Dell/DC팀 기술검증·사이징 협의 자료", False),
         ("• 대구 수성 AIDC 사업 아이디어 공유 자료 및 Nebius 파트너십 협의 내역", False),
-        ("• Performance Flow 사전 목표 합의서 작성본 / 산출물 링크: [Google Drive Docs URL]", False),
+        (f"• Performance Flow 사전 목표 합의서 작성본 / 산출물 링크: {SHARED_DRIVE_URL}", False),
     ]
     improvements = [
         ("• 벤더(Dell) 수정 사양을 반영하되 단순 하드웨어 전달이 아닌 MZC 중심의 통합 제안 방향이 부각되도록 1차 답변서 정합성을 조율함.", False),
@@ -337,7 +387,7 @@ def get_week2_content():
         ("• 현대자동차 GPU RFI 2차 답변서 초안, 전 영역 통합본(v2.0) 및 최종 제출본 (스토리지·네트워크·보안·운영·교육 전체 취합)", False),
         ("• 대구 수성 AIDC 유관기관(대구TP·대구시 기계로봇과) 회의 피드백 반영 작성·전달 자료", False),
         ("• 원익로보틱스 MP 사전협의(PwC 협업), 글로벌 파트너 협의(Rackspace 현대차 GPU·Ops 협력, Nebius GPUaaS 협력) 및 Vantiq Hands-On 기술검증 내역", False),
-        ("• 산출물 링크: [Google Drive Docs URL]", False),
+        (f"• 산출물 링크: {SHARED_DRIVE_URL}", False),
     ]
     improvements = [
         ("• [질적 개선 및 협업 성과]", True),
@@ -351,6 +401,62 @@ def get_week2_content():
         ("  - 병렬 추진 중인 주요 전략 과제(현대차 후속 및 Rackspace 협력, 원익로보틱스, 대구 AIDC, Nebius GPUaaS 등)의 단계별 집중 우선순위 조율 및 유관 조직 협업 지원 요청", False),
     ]
     return tasks, deliverables, improvements
+
+
+def get_week3_content():
+    """3주차(12/07~12/11) 최신 수행 내역 데이터를 반환한다."""
+    tasks = [
+        ("1. 주요 전략 사업 RFI·RFP 제안 대응 및 기술검증·사이징", True),
+        ("• 원익로보틱스 RFP 대응 파트너 협의 및 제안 준비 (12/09 ~ 12/10)", True),
+        ("  - 원익로보틱스·PwC·롯데이노베이트 협의 진행: 본 RFP 대응 시 AIDC 상면보다 생산공장 및 모사공간 설계가 주요 이슈임을 확인하고 건축설계사 참여 추진 (감리·설계사 간 이해상충 이슈는 RFP 이후 검토 정리) (12/09)", False),
+        ("  - RFP 대응을 위한 건축설계사 수배 진행 및 PwC 측에 사전 Q&A(11/11 설명회 등) 정리 자료 전달 (12/10)", False),
+        ("• 현대오토에버(HAE) EU DC 폐쇄에 따른 Migration 제안 준비 (12/10)", True),
+        ("  - 유럽 데이터센터(EU DC) 폐쇄에 따른 이관 절차(Assessment → Backup → Wave → Verification) 단계별 기술 검토 및 제안서 준비 착수", False),
+        ("• 대구 수성 AIDC 정책관 보고 자료 현행화 (12/08)", True),
+        ("  - 대구시 정책관의 신규 비전을 반영한 문서 현행화 요청에 대응하여 AI Data Factory 중심 내용으로 자료 재정리", False),
+        ("", False),
+        ("2. ISV BU 프리세일즈, 영업지원 및 글로벌 파트너(BD) 기술 협업", True),
+        ("• 현대차 - Nebius - MZC 협력 협의 및 새만금 GPU 활용·이관 방안 검토 (12/08 ~ 12/09)", True),
+        ("  - 현대차·Nebius·MZC 협의를 통해 Nebius의 HW/SW 플랫폼 소개 및 MZC의 대현대차 제안 내용 개괄 공유 (12/08)", False),
+        ("  - 현대차 새만금 GPU 재판매 및 다양한 협력 방안 논의: HW 이슈 없음을 확인하고 양측 SW 스택 차이 해소 방안 및 Nebius 사용자의 On-Premise Migration 방안 기술 검토 요청 (12/09)", False),
+    ]
+    deliverables = [
+        ("• 대구시 정책관 신규 비전 반영 대구 AIDC(AI Data Factory 중심) 현행화 자료", False),
+        ("• 원익로보틱스 Q&A 정리 자료(PwC 전달본) 및 파트너사(PwC·롯데이노베이트) RFP 대응 사전 협의 내역", False),
+        ("• 현대오토에버(HAE) EU DC Migration 프로세스(Assessment → Backup → Wave → Verification) 검토 및 제안 준비 자료", False),
+        ("• 현대차-Nebius-MZC 협의 및 새만금 GPU 재판매·SW 스택·On-Prem Migration 기술 검토 기록", False),
+        (f"• 산출물 링크: {SHARED_DRIVE_URL}", False),
+    ]
+    improvements = [
+        ("• [질적 개선 및 협업 성과]", True),
+        ("  - 전주 현대자동차 GPU RFI 제출 직후 Nebius와의 3자 협의 및 새만금 GPU 재판매 논의를 연계하면서, 향후 본사업 추진 시 핵심 기술 이슈가 될 SW 스택 차이 해소와 Nebius 환경 사용자의 On-Premise 마이그레이션 방안을 선제적으로 도출하여 검토를 요청함.", False),
+        ("  - 원익로보틱스 RFP 발송 전 파트너(PwC·롯데이노베이트) 협의를 통해 핵심 요건(생산공장·모사공간 설계 및 건축설계사 확보)을 조기 식별하고, 현대오토에버 EU DC 이관 등 신규 제안 건에도 표준 이관 절차 기반으로 신속히 착수함.", False),
+        ("• [다음 주 실행 계획]", True),
+        ("  - 원익로보틱스 RFP 대응을 위한 건축설계 관련 파트너 수배 지속 및 PwC 등 협력사 간 MP 제안 구도 구체화", False),
+        ("  - 현대오토에버(HAE) EU DC Migration 단계별 세부 수행 방안 정리 및 제안서 작성 진행", False),
+        ("  - 현대차 새만금 사업 연계 Nebius SW 스택 호환성·On-Prem Migration 기술 검토 후속 논의 및 대구 AIDC(AI Data Factory) 정책관 협의 지원 지속", False),
+        ("• [필요한 지원 사항]", True),
+        ("  - 원익로보틱스 RFP 대응용 건축설계 관련 파트너 발굴·협업 조율 지원 및 주요 제안 과제(원익로보틱스, 현대오토에버 EU DC 이관, 현대차·Nebius 협력, 대구 AIDC) 병행에 따른 우선순위 가이드 요청", False),
+    ]
+    return tasks, deliverables, improvements
+
+
+def build_week3_standalone_docx(output_path: Path) -> None:
+    """3주차 주간 보고서 단독 DOCX 파일을 생성한다."""
+    doc = Document()
+    configure_doc_layout(doc)
+    col_widths = [Cm(4.0), Cm(13.4)]
+    w3_tasks, w3_deliv, w3_imp = get_week3_content()
+    append_weekly_report_section(
+        doc,
+        col_widths,
+        "3주차 주간 보고 (기간: 2026. 12. 07 ~ 2026. 12. 11)",
+        w3_tasks,
+        w3_deliv,
+        w3_imp,
+        "2026. 12. __",
+    )
+    doc.save(str(output_path))
 
 
 def build_week2_standalone_docx(output_path: Path) -> None:
@@ -408,10 +514,7 @@ def build_cumulative_docx(output_path: Path) -> None:
 
 if __name__ == "__main__":
     base_dir = Path(r"c:\dev\antigravity-workspace\pflow")
-    w2_path = base_dir / "Performance_Flow_김성호_2주차_주간보고.docx"
-    cum_path = base_dir / "Performance_Flow_김성호_누적보고서_합의서_1_2주차.docx"
+    w3_path = base_dir / "Performance_Flow_김성호_3주차_주간보고.docx"
 
-    build_week2_standalone_docx(w2_path)
-    build_cumulative_docx(cum_path)
-    print(f"2주차 단독본 업데이트 완료: {w2_path}")
-    print(f"누적 통합본 업데이트 완료: {cum_path}")
+    build_week3_standalone_docx(w3_path)
+    print(f"3주차 단독본 생성 완료: {w3_path}")
